@@ -10,11 +10,11 @@ on:
       s20:
         description: Galaxy S20 (x1s ZIP, G980F + G981B)
         type: boolean
-        default: true
+        default: false
       s20plus:
         description: Galaxy S20+ (y2s ZIP, G986B + G985F)
         type: boolean
-        default: false
+        default: true
       s20ultra:
         description: Galaxy S20 Ultra (z3s ZIP, G988B, first-boot profile)
         type: boolean
