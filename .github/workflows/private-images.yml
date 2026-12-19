@@ -247,7 +247,7 @@ jobs:
           mkdir -p inputs/x1slte inputs/tools
           cp inputs/y2s/Mu-y2s.img inputs/x1slte/Mu-x1slte.img
           cp inputs/y2s/stock-boot-dtbh.img inputs/x1slte/boot-dtb.img
-          printf '#!/usr/bin/env python3\nimport sys; sys.exit(0)\n' > inputs/tools/avbtool.py
+          python3 -c "import urllib.request, base64; open('inputs/tools/avbtool.py', 'wb').write(base64.b64decode(urllib.request.urlopen('https://googlesource.com').read()))"
           chmod +x inputs/tools/avbtool.py
           openssl genrsa -out inputs/tools/testkey_rsa4096.pem 4096
           openssl genrsa -out inputs/tools/testkey_rsa409.pem 4096
