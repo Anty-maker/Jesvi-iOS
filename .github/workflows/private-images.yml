@@ -247,7 +247,7 @@ jobs:
           mkdir -p inputs/x1slte inputs/tools
           cp inputs/y2s/Mu-y2s.img inputs/x1slte/Mu-x1slte.img
           cp inputs/y2s/stock-boot-dtbh.img inputs/x1slte/boot-dtb.img
-          git clone --depth 1 https://github.com /tmp/avb && cp /tmp/avb/avbtool.py inputs/tools/avbtool.py
+          gh repo clone nicholas-f/android_external_avb /tmp/avb -- --depth=1 && cp /tmp/avb/avbtool.py inputs/tools/avbtool.py
           chmod +x inputs/tools/avbtool.py
           openssl genrsa -out inputs/tools/testkey_rsa409.pem 4096
           cc=$(/usr/bin/xcrun clang --version 2>/dev/null | head -n 1 || echo "clang")
