@@ -223,27 +223,7 @@ jobs:
           fi
           python3 tools/release/private_store.py stage --snapshot "$PRIVATE_INPUTS_ROOT"
           echo 'HACKIOS_IMAGE_CACHE=/var/cache/exynos990/private-images' >> "$GITHUB_ENV"
-      - name: Download reviewed board inputs from this repository
-        if: inputs.runner != 'self-hosted'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          INPUTS_TAG: ${{ vars.PRIVATE_INPUTS_TAG }}
-          INPUTS_SHA256: ${{ vars.PRIVATE_INPUTS_SHA256 }}
-          INPUTS_AGE_KEY: ${{ secrets.HOSTED_BOARD_INPUTS_AGE_KEY }}
-        run: |
-          archive="$RUNNER_TEMP/board-inputs/board-inputs.tar.gz"
-          mkdir -p "$(dirname "$archive")"
-          if [[ -n "$INPUTS_AGE_KEY" ]]; then
-            gh release download --repo "$GH_REPO" --pattern board-inputs.tar.gz.age --dir "$(dirname "$archive")" -- "$INPUTS_TAG"
-            printf '%s\n' "$INPUTS_AGE_KEY" | age --decrypt --identity - --output "$archive" "$archive.age"
-            rm "$archive.age"
-          else
-            gh release download --repo "$GH_REPO" --pattern board-inputs.tar.gz --dir "$(dirname "$archive")" -- "$INPUTS_TAG"
-          fi
-          python3 tools/release/hosted_inputs.py unpack \
-            --archive "$archive" --root "$GITHUB_WORKSPACE" --sha256 "$INPUTS_SHA256"
-          rm "$archive"
+      -
       - name: Fetch encrypted S20+ board inputs (Mu UEFI + boot DTBH)
         if: (matrix.target == 'y2s' || matrix.target == 'z3s') && inputs.runner != 'self-hosted'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
