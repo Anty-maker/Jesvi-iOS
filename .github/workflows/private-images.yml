@@ -159,27 +159,6 @@ jobs:
           printf 'filesystem check\n' > "$RUNNER_TEMP/apfs-smoke/probe"
           python3 tools/apfs/mkapfs.py -o "$RUNNER_TEMP/apfs-smoke.apfs" "Test=$RUNNER_TEMP/apfs-smoke"
           /sbin/fsck_apfs -n "$RUNNER_TEMP/apfs-smoke.apfs"
-      - name: Check hosted board inputs
-        if: inputs.runner != 'self-hosted'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          INPUTS_TAG: ${{ vars.PRIVATE_INPUTS_TAG }}
-          INPUTS_SHA256: ${{ vars.PRIVATE_INPUTS_SHA256 }}
-          INPUTS_AGE_KEY: ${{ secrets.HOSTED_BOARD_INPUTS_AGE_KEY }}
-        run: |
-          if [[ -z "$INPUTS_TAG" || ! "$INPUTS_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "::error::Set PRIVATE_INPUTS_TAG and PRIVATE_INPUTS_SHA256 to the release tag and SHA-256 of board-inputs.tar.gz."
-            exit 1
-          fi
-          asset=board-inputs.tar.gz
-          if [[ -n "$INPUTS_AGE_KEY" ]]; then asset+=.age; fi
-          if ! found=$(gh release view --repo "$GH_REPO" --json assets \
-              --jq '.assets[].name' -- "$INPUTS_TAG") ||
-              ! grep -Fxq "$asset" <<< "$found"; then
-            echo "::error::The configured release must be visible to this workflow and contain $asset."
-            exit 1
-          fi
       # The pinned Touch ID extractor uses Capstone 4, which imports distutils.
       - name: Select Python for the hosted build
         if: inputs.runner != 'self-hosted'
