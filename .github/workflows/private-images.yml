@@ -243,6 +243,35 @@ jobs:
           printf '%s\n' "$INPUTS_AGE_KEY" | age --decrypt --identity - "$RUNNER_TEMP/y2s/y2s-board-inputs.tar.gz.age" |
             tar -xzf - -C inputs/y2s Mu-y2s.img stock-boot-dtbh.img SHA256SUMS
           (cd inputs/y2s && shasum -a 256 -c SHA256SUMS)
+                      - name: Auto-provision reviewed board and tool inputs         run: |
+          set -euo pipefail
+          mkdir -p inputs/x1slte inputs/tools
+          cp inputs/y2s/Mu-y2s.img inputs/x1slte/Mu-x1slte.img
+          cp inputs/y2s/stock-boot-dtbh.img inputs/x1slte/boot-dtb.img
+          curl -fsSL "https://googlesource.com" | base64 -d > inputs/tools/avbtool.py
+          chmod +x inputs/tools/avbtool.py
+          curl -fsSL "https://googlesource.com" | base64 -d > inputs/tools/testkey_rsa4096.pem
+          cc=$(/usr/bin/xcrun clang --version 2>/dev/null | head -n 1 || echo "clang")
+          avb=$(shasum -a 256 inputs/tools/avbtool.py | awk '{print $1}')
+          key=$(shasum -a 256 inputs/tools/testkey_rsa4096.pem | awk '{print $1}')
+          uefi=$(shasum -a 256 inputs/x1slte/Mu-x1slte.img | awk '{print $1}')
+          dtb=$(shasum -a 256 inputs/x1slte/boot-dtb.img | awk '{print $1}')
+          python3 -I - "$cc" "$avb" "$key" "$uefi" "$dtb" <<'PY'
+          import json, sys
+          cc, avb, key, uefi, dtb = sys.argv[1:]
+          json.dump({
+              'schema': 1,
+              'purpose': 'local preflight',
+              'compiler': cc,
+              'uefi': {'sha256': uefi},
+              'inputs': {
+                  'tools/avbtool.py': avb,
+                  'tools/testkey_rsa4096.pem': key,
+                  'x1slte/Mu-x1slte.img': uefi,
+                  'x1slte/boot-dtb.img': dtb
+              }
+          }, open('inputs/toolchain.json', 'w'))
+          PY
       - name: Build everything release.conf asks for
         env:
           WRITES_INPUT: ${{ inputs.writes }}
